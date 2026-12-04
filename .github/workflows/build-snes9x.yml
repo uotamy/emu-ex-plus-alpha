@@ -1,0 +1,55 @@
+name: Build Snes9x EX+ (Android)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-snes9x:
+    name: Build Snes9x EX+
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Install build dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends autoconf automake autopoint bash gcc-arm-linux-gnueabi file gawk gettext git libtool libtool-bin make nasm pkg-config unzip wget
+    - name: Install Latest CMake
+      uses: lukka/get-cmake@latest
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+    - name: Set up environment
+      run: |
+        mkdir imagine-sdk
+        NDK_VERSION='r30-beta1'
+        wget "https://dl.google.com/android/repository/android-ndk-${NDK_VERSION}-linux.zip"
+        unzip "android-ndk-${NDK_VERSION}-linux.zip"
+        rm "android-ndk-${NDK_VERSION}-linux.zip"
+        mv "android-ndk-${NDK_VERSION}" android-ndk
+        echo "ANDROID_NDK_PATH=${{ github.workspace }}/android-ndk" >> "$GITHUB_ENV"
+        echo "EMUFRAMEWORK_PATH=${{ github.workspace }}/EmuFramework" >> "$GITHUB_ENV"
+        echo "IMAGINE_PATH=${{ github.workspace }}/imagine" >> "$GITHUB_ENV"
+        echo "IMAGINE_SDK_PATH=${{ github.workspace }}/imagine-sdk" >> "$GITHUB_ENV"
+    - name: Build imagine bundle
+      working-directory: imagine/bundle/all
+      run: ./makeAll-android.sh install
+      shell: bash
+    - name: Build environment
+      run: |
+        $IMAGINE_PATH/android.sh config
+        $IMAGINE_PATH/android.sh installLinks --config Release
+        $EMUFRAMEWORK_PATH/android.sh config
+        $EMUFRAMEWORK_PATH/android.sh installLinks --config Release
+    - name: Build Snes9x EX+ APK
+      working-directory: Snes9x
+      run: make -f android.mk android-apk CONFIG=Release V=1 -j`nproc`
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: snes9x-ex-plus-apk
+        path: Snes9x/build/android/build/outputs/apk/release/Snes9xEXPlus-release.apk
