@@ -5,6 +5,18 @@ target_sources(s9xp PRIVATE FILE_SET CXX_MODULES
 
 target_sources(s9xp PRIVATE
 	main/Main.cc
+	main/PitchSafe.cc
+	pitchsafe/soundtouch/AAFilter.cpp
+	pitchsafe/soundtouch/FIFOSampleBuffer.cpp
+	pitchsafe/soundtouch/FIRFilter.cpp
+	pitchsafe/soundtouch/InterpolateCubic.cpp
+	pitchsafe/soundtouch/InterpolateLinear.cpp
+	pitchsafe/soundtouch/InterpolateShannon.cpp
+	pitchsafe/soundtouch/PeakFinder.cpp
+	pitchsafe/soundtouch/RateTransposer.cpp
+	pitchsafe/soundtouch/SoundTouch.cpp
+	pitchsafe/soundtouch/TDStretch.cpp
+	pitchsafe/soundtouch/cpu_detect_x86.cpp
 	main/AppMeta.cc
 	main/input.cc
 	main/options.cc
@@ -59,4 +71,19 @@ target_sources(s9xp PRIVATE
 	snes9x/apu/bapu/dsp/sdsp.cpp
 	snes9x/apu/bapu/smp/smp.cpp
 	snes9x/apu/bapu/smp/smp_state.cpp
+)
+# SoundTouch is third-party code (LGPL 2.1); silence its warnings.
+set_source_files_properties(
+	pitchsafe/soundtouch/AAFilter.cpp
+	pitchsafe/soundtouch/FIFOSampleBuffer.cpp
+	pitchsafe/soundtouch/FIRFilter.cpp
+	pitchsafe/soundtouch/InterpolateCubic.cpp
+	pitchsafe/soundtouch/InterpolateLinear.cpp
+	pitchsafe/soundtouch/InterpolateShannon.cpp
+	pitchsafe/soundtouch/PeakFinder.cpp
+	pitchsafe/soundtouch/RateTransposer.cpp
+	pitchsafe/soundtouch/SoundTouch.cpp
+	pitchsafe/soundtouch/TDStretch.cpp
+	pitchsafe/soundtouch/cpu_detect_x86.cpp
+	PROPERTIES COMPILE_OPTIONS "-w"
 )

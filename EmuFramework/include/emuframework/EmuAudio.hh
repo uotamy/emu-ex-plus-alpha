@@ -75,6 +75,9 @@ public:
 	int maxRate() const { return defaultRate; }
 	void setStereo(bool on);
 	void setSpeedMultiplier(double speed);
+	// When true, the caller has already time-stretched the samples passed to
+	// writeFrames() (pitch-safe), so writeFrames() must not resample them.
+	void setPitchSafeStretchedInput(bool on) { pitchSafeStretchedInput_ = on; }
 	float volume() const { return currentVolume; }
 	bool setMaxVolume(int8_t vol);
 	int8_t maxVolume() const { return std::round(maxVolume_ * 100.f); }
@@ -95,6 +98,7 @@ protected:
 	RingBuffer<uint8_t, RingBufferConf{.mirrored = true}> rBuff;
 	SteadyClockTimePoint lastUnderrunTime{};
 	double speedMultiplier{1.};
+	bool pitchSafeStretchedInput_{};
 	size_t targetBufferFillBytes{};
 	size_t bufferIncrementBytes{};
 	int defaultRate;

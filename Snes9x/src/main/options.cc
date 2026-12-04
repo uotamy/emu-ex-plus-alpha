@@ -38,6 +38,7 @@ bool Snes9xSystem::readConfig(ConfigType type, MapIO &io, unsigned key)
 		{
 			#ifndef SNES9X_VERSION_1_4
 			case CFGKEY_AUDIO_DSP_INTERPOLATON: return readOptionValue(io, optionAudioDSPInterpolation);
+			case CFGKEY_PITCHSAFE: return readOptionValue(io, optionPitchSafe);
 			#endif
 			case CFGKEY_CHEATS_PATH: return readStringOptionValue(io, cheatsDir);
 			case CFGKEY_PATCHES_PATH: return readStringOptionValue(io, patchesDir);
@@ -71,6 +72,7 @@ void Snes9xSystem::writeConfig(ConfigType type, FileIO &io)
 	{
 		#ifndef SNES9X_VERSION_1_4
 		writeOptionValueIfNotDefault(io, optionAudioDSPInterpolation);
+		writeOptionValueIfNotDefault(io, optionPitchSafe);
 		#endif
 		writeStringOptionValue(io, CFGKEY_CHEATS_PATH, cheatsDir);
 		writeStringOptionValue(io, CFGKEY_PATCHES_PATH, patchesDir);

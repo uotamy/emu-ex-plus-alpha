@@ -14,7 +14,9 @@ evalPkgConfigFlags(s9xp all)
 target_include_directories(s9xp PRIVATE
 	src/snes9x
 	src/apu/bapu
+	src/pitchsafe/soundtouch/include
+	src/pitchsafe/soundtouch
 )
-target_compile_definitions(s9xp PRIVATE HAVE_STRINGS_H HAVE_STDINT_H RIGHTSHIFT_IS_SAR ZLIB)
+target_compile_definitions(s9xp PRIVATE HAVE_STRINGS_H HAVE_STDINT_H RIGHTSHIFT_IS_SAR ZLIB SOUNDTOUCH_INTEGER_SAMPLES=1 SOUNDTOUCH_DISABLE_X86_OPTIMIZATIONS=1)
 target_compile_options(s9xp PRIVATE -Wno-register -Wno-implicit-fallthrough)
 add_subdirectory(src)

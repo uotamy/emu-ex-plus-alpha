@@ -48,11 +48,22 @@ class CustomAudioOptionView : public AudioOptionView, public MainAppHelper
 		dspInterpolationItem
 	};
 
+	BoolMenuItem pitchSafe
+	{
+		"Pitchsafe Audio", attachParams(),
+		(bool)system().optionPitchSafe,
+		[this](BoolMenuItem &item)
+		{
+			system().optionPitchSafe = item.flipBoolValue(*this);
+		}
+	};
+
 public:
 	CustomAudioOptionView(ViewAttachParams attach, EmuAudio &audio): AudioOptionView{attach, audio, true}
 	{
 		loadStockItems();
 		item.emplace_back(&dspInterpolation);
+		item.emplace_back(&pitchSafe);
 	}
 };
 #endif

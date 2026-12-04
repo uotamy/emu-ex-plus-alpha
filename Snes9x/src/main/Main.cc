@@ -15,6 +15,8 @@ module;
 #include <soundux.h>
 #endif
 #include <zlib.h>
+#include "PitchSafe.hh"
+#include <cmath>
 
 module system;
 
@@ -293,6 +295,12 @@ void Snes9xSystem::configAudioRate(FrameRate outputFrameRate, int outputRate)
 	#endif
 }
 
+// Updated by runFrame() each frame; read by mixSamples() which is called
+// through a plain function-pointer callback and can't capture state.
+static double pitchSafeSpeed{1.};
+static bool pitchSafeEnabled{true};
+static PitchSafeStretcher pitchSafeStretcher;
+
 static void mixSamples(int samples, EmuAudio *audio)
 {
 	if(!samples) [[unlikely]]
@@ -300,15 +308,29 @@ static void mixSamples(int samples, EmuAudio *audio)
 	assume(samples % 2 == 0);
 	int16_t audioBuff[1800];
 	S9xMixSamples((uint8*)audioBuff, samples);
-	if(audio)
+	if(!audio)
+		return;
+	bool stretching = pitchSafeEnabled && std::abs(pitchSafeSpeed - 1.) > 0.02;
+	audio->setPitchSafeStretchedInput(stretching);
+	if(stretching)
 	{
-		//logMsg("%d frames", samples / 2);
+		pitchSafeStretcher.configure(Settings.SoundPlaybackRate);
+		static int16_t stretchBuff[16384];
+		int outFrames = pitchSafeStretcher.process(audioBuff, samples / 2, pitchSafeSpeed, stretchBuff, 8192);
+		if(outFrames)
+			audio->writeFrames(stretchBuff, outFrames);
+	}
+	else
+	{
+		pitchSafeStretcher.reset();
 		audio->writeFrames(audioBuff, samples / 2);
 	}
 }
 
 void Snes9xSystem::runFrame(EmuSystemTaskContext taskCtx, EmuVideo *video, EmuAudio *audio)
 {
+	pitchSafeSpeed = frameRateMultiplier;
+	pitchSafeEnabled = (bool)optionPitchSafe;
 	if(snesActiveInputPort != SNES_JOYPAD)
 	{
 		if(doubleClickFrames)
