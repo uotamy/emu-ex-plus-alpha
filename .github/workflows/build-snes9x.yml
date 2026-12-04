@@ -41,7 +41,7 @@ jobs:
       shell: bash
     - name: Build environment
       run: |
-        for d in imagine/build/android-arm64/gen imagine/build/android-arm/gen imagine/build/android-x86_64/gen imagine/build/android-x86/gen EmuFramework/build/android-arm64/gen EmuFramework/build/android-arm/gen EmuFramework/build/android-x86_64/gen EmuFramework/build/android-x86/gen; do mkdir -p "$d"; done
+        for a in android-arm64 android-armv7 android-x86 android-x86_64; do mkdir -p "imagine/build/$a/gen" "EmuFramework/build/$a/gen"; done
         $IMAGINE_PATH/android.sh config
         $IMAGINE_PATH/android.sh installLinks --config Release
         $EMUFRAMEWORK_PATH/android.sh config
